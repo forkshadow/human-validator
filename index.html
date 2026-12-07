@@ -33,7 +33,7 @@
   <div class="balance">Solde : <span id="balance">0.00</span> USDC</div>
 </header>
 <div class="layout">
-  <div class="media-view" id="mediaView"><div class="empty">Aucune tâche.<br>Les agents soumettent via l’API.</div></div>
+  <div class="media-view" id="mediaView"><div class="empty">Chargement...</div></div>
   <div class="controls">
     <h2>Validation</h2>
     <div id="taskInfo" class="meta">En attente…</div>
@@ -47,13 +47,61 @@
   </div>
 </div>
 <script>
-const tasks=[{id:"job_001",url:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",prompt:"Paysage montagne réaliste",price:0.5},{id:"job_002",url:"https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800",prompt:"Chat orange sur canapé",price:0.35}];
-let current=0,approved=0,rejected=0,balance=0;
-function render(){const view=document.getElementById("mediaView"),info=document.getElementById("taskInfo");if(current>=tasks.length){view.innerHTML='<div class="empty">File vide.</div>';info.textContent="Aucune tâche";return;}const t=tasks[current];view.innerHTML=`<img src="${t.url}"><div class="meta">${t.prompt}</div>`;info.innerHTML=`<strong>${t.id}</strong> · ${t.price.toFixed(2)} USDC<br>${t.prompt}`;document.getElementById("comment").value="";updateStats();}
-function decide(ok){if(current>=tasks.length)return;const t=tasks[current];if(ok){approved++;balance+=t.price;}else rejected++;current++;render();}
-function next(){if(current<tasks.length)current++;render();}
-function updateStats(){document.getElementById("stats").textContent=`Validées : ${approved} | Rejetées : ${rejected}`;document.getElementById("balance").textContent=balance.toFixed(2);}
-render();
+const API = "https://human-validator-production.up.railway.app";
+let tasks = [], current = 0, approved = 0, rejected = 0, balance = 0;
+
+async function loadTasks() {
+  try {
+    const res = await fetch(API + "/v1/jobs");
+    const all = await res.json();
+    tasks = all.filter(j => j.status === "queued");
+    current = 0;
+    render();
+  } catch (e) {
+    document.getElementById("mediaView").innerHTML = '<div class="empty">Erreur de chargement</div>';
+  }
+}
+
+function render() {
+  const view = document.getElementById("mediaView");
+  const info = document.getElementById("taskInfo");
+  if (tasks.length === 0 || current >= tasks.length) {
+    view.innerHTML = '<div class="empty">Aucune tâche en attente.</div>';
+    info.textContent = "File vide";
+    return;
+  }
+  const t = tasks[current];
+  view.innerHTML = `<img src="${t.media_url}" alt=""><div class="meta">${t.prompt}</div>`;
+  info.innerHTML = `<strong>${t.job_id}</strong> · ${t.price_usdc.toFixed(2)} USDC<br>${t.prompt}`;
+  document.getElementById("comment").value = "";
+  updateStats();
+}
+
+async function decide(ok) {
+  if (current >= tasks.length) return;
+  const t = tasks[current];
+  const comment = document.getElementById("comment").value.trim();
+  try {
+    await fetch(API + "/internal/decide/" + t.job_id + "?approved=" + ok + "&comment=" + encodeURIComponent(comment), { method: "POST" });
+  } catch (e) {}
+  if (ok) { approved++; balance += t.price_usdc; } else rejected++;
+  tasks.splice(current, 1);
+  render();
+}
+
+function next() {
+  if (current < tasks.length - 1) current++;
+  else current = 0;
+  render();
+}
+
+function updateStats() {
+  document.getElementById("stats").textContent = `Validées : ${approved} | Rejetées : ${rejected}`;
+  document.getElementById("balance").textContent = balance.toFixed(2);
+}
+
+loadTasks();
+setInterval(loadTasks, 15000);
 </script>
 </body>
 </html>
