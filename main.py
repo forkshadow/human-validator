@@ -3,10 +3,20 @@ from pydantic import BaseModel
 from typing import Optional
 import uuid
 from datetime import datetime
+import os
+import smtplib
+from email.mime.text import MIMEText
 
 app = FastAPI(title="HumanValidator API")
 
 jobs = {}
+
+# Email config (set these as environment variables on Railway)
+SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USER = os.getenv("SMTP_USER", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+NOTIFY_EMAIL = "cr.prod59@gmail.com"
 
 class ValidateRequest(BaseModel):
     media_url: str
@@ -14,6 +24,24 @@ class ValidateRequest(BaseModel):
     prompt: str
     callback_url: Optional[str] = None
     price_usdc: float = 0.20
+
+def send_notification(job_id: str, prompt: str, price: float, media_url: str):
+    if not SMTP_USER or not SMTP_PASSWORD:
+        print("Email not configured, skipping notification")
+        return
+    try:
+        msg = MIMEText(f"Nouvelle tâche HumanValidator\n\nID: {job_id}\nPrompt: {prompt}\nPrix: {price} USDC\nMédia: {media_url}\n\nValide ici : https://forkshadow.github.io/human-validator/")
+        msg["Subject"] = f"Nouvelle validation - {price} USDC"
+        msg["From"] = SMTP_USER
+        msg["To"] = NOTIFY_EMAIL
+
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.send_message(msg)
+        print(f"Email sent for {job_id}")
+    except Exception as e:
+        print(f"Email error: {e}")
 
 @app.get("/")
 def root():
@@ -33,6 +61,7 @@ def create_job(req: ValidateRequest):
         "comment": None,
         "created_at": datetime.utcnow().isoformat()
     }
+    send_notification(job_id, req.prompt, req.price_usdc, req.media_url)
     return {"job_id": job_id, "status": "queued"}
 
 @app.get("/v1/jobs/{job_id}")
