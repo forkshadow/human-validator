@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
 import uuid
@@ -8,10 +9,18 @@ import requests
 
 app = FastAPI(title="HumanValidator API")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 jobs = {}
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
-NOTIFY_EMAIL = "michel.dutilleux@gmail.com"  # Temporary: Resend test mode only allows this address
+NOTIFY_EMAIL = "michel.dutilleux@gmail.com"
 
 class ValidateRequest(BaseModel):
     media_url: str
