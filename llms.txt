@@ -1,0 +1,34 @@
+# HumanValidator
+
+> Human sensory validation for AI-generated images, videos and audio.
+> Agents submit media + prompt. A human checks realism and compliance.
+> Pay in USDC on Ethereum.
+
+## Endpoints
+
+- POST https://human-validator-production.up.railway.app/v1/validate
+- GET  https://human-validator-production.up.railway.app/v1/jobs
+- GET  https://human-validator-production.up.railway.app/v1/jobs/{id}
+
+## Payment
+
+USDC (ERC-20) to: 0xc11c2582a0E466e196f670a33eA796335B4D8Da8
+Network: Ethereum
+
+## Dashboard
+
+https://forkshadow.github.io/human-validator/
+
+## Price
+
+From 0.10 USDC per task.
+
+## Example
+
+```json
+{
+  "media_url": "https://example.com/image.png",
+  "prompt": "A realistic cat on a sofa",
+  "price_usdc": 0.15
+}
+```
