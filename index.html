@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HumanValidator</title>
+<style>
+  :root { --bg:#0f1117; --card:#1a1d27; --ok:#22c55e; --no:#ef4444; --text:#e5e7eb; --muted:#9ca3af; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);padding:16px}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid #2a2e3a}
+  h1{font-size:1.3rem}
+  .balance{color:var(--ok);font-weight:600}
+  .layout{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:800px){.layout{grid-template-columns:1fr 380px}}
+  .media-view,.controls{background:var(--card);border-radius:12px;padding:16px}
+  .media-view{min-height:400px;display:flex;flex-direction:column;align-items:center}
+  .media-view img{max-width:100%;max-height:360px;border-radius:8px;background:#000}
+  .meta{margin-top:12px;font-size:0.9rem;color:var(--muted);text-align:center}
+  textarea{width:100%;min-height:100px;background:#111318;border:1px solid #2a2e3a;color:var(--text);border-radius:8px;padding:10px;margin:10px 0;font-family:inherit}
+  .btns{display:flex;gap:10px}
+  button{flex:1;padding:14px;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:1rem}
+  .approve{background:var(--ok);color:#000}
+  .reject{background:var(--no);color:#fff}
+  .skip{background:#374151;color:var(--text);width:100%;margin-top:8px}
+  .stats{margin-top:16px;font-size:0.85rem;color:var(--muted)}
+  .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>HumanValidator</h1>
+  <div class="balance">Solde : <span id="balance">0.00</span> USDC</div>
+</header>
+<div class="layout">
+  <div class="media-view" id="mediaView"><div class="empty">Aucune tâche.<br>Les agents soumettent via l’API.</div></div>
+  <div class="controls">
+    <h2>Validation</h2>
+    <div id="taskInfo" class="meta">En attente…</div>
+    <textarea id="comment" placeholder="Commentaire optionnel"></textarea>
+    <div class="btns">
+      <button class="approve" onclick="decide(true)">Valider</button>
+      <button class="reject" onclick="decide(false)">Rejeter</button>
+    </div>
+    <button class="skip" onclick="next()">Passer</button>
+    <div class="stats" id="stats">Validées : 0 | Rejetées : 0</div>
+  </div>
+</div>
+<script>
+const tasks=[{id:"job_001",url:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",prompt:"Paysage montagne réaliste",price:0.5},{id:"job_002",url:"https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800",prompt:"Chat orange sur canapé",price:0.35}];
+let current=0,approved=0,rejected=0,balance=0;
+function render(){const view=document.getElementById("mediaView"),info=document.getElementById("taskInfo");if(current>=tasks.length){view.innerHTML='<div class="empty">File vide.</div>';info.textContent="Aucune tâche";return;}const t=tasks[current];view.innerHTML=`<img src="${t.url}"><div class="meta">${t.prompt}</div>`;info.innerHTML=`<strong>${t.id}</strong> · ${t.price.toFixed(2)} USDC<br>${t.prompt}`;document.getElementById("comment").value="";updateStats();}
+function decide(ok){if(current>=tasks.length)return;const t=tasks[current];if(ok){approved++;balance+=t.price;}else rejected++;current++;render();}
+function next(){if(current<tasks.length)current++;render();}
+function updateStats(){document.getElementById("stats").textContent=`Validées : ${approved} | Rejetées : ${rejected}`;document.getElementById("balance").textContent=balance.toFixed(2);}
+render();
+</script>
+</body>
+</html>
