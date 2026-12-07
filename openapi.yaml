@@ -1,0 +1,71 @@
+openapi: 3.0.3
+info:
+  title: HumanValidator API
+  version: 1.0.0
+  description: Human sensory validation for AI-generated media. Agents submit media, humans validate realism.
+servers:
+  - url: https://human-validator-production.up.railway.app
+paths:
+  /v1/validate:
+    post:
+      summary: Submit a validation job
+      operationId: submitJob
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - media_url
+                - prompt
+              properties:
+                media_url:
+                  type: string
+                  format: uri
+                media_type:
+                  type: string
+                  enum: [image, video, audio]
+                  default: image
+                prompt:
+                  type: string
+                price_usdc:
+                  type: number
+                  default: 0.15
+                callback_url:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Job queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  job_id:
+                    type: string
+                  status:
+                    type: string
+                  payment_address:
+                    type: string
+                  amount_usdc:
+                    type: number
+  /v1/jobs:
+    get:
+      summary: List jobs
+      responses:
+        '200':
+          description: List of jobs
+  /v1/jobs/{id}:
+    get:
+      summary: Get job status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job details
