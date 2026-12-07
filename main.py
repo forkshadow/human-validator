@@ -4,18 +4,13 @@ from typing import Optional
 import uuid
 from datetime import datetime
 import os
-import smtplib
-from email.mime.text import MIMEText
+import requests
 
 app = FastAPI(title="HumanValidator API")
 
 jobs = {}
 
-# Email config (set these as environment variables on Railway)
-SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
-SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
-SMTP_USER = os.getenv("SMTP_USER", "")
-SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 NOTIFY_EMAIL = "cr.prod59@gmail.com"
 
 class ValidateRequest(BaseModel):
@@ -26,20 +21,27 @@ class ValidateRequest(BaseModel):
     price_usdc: float = 0.20
 
 def send_notification(job_id: str, prompt: str, price: float, media_url: str):
-    if not SMTP_USER or not SMTP_PASSWORD:
-        print("Email not configured, skipping notification")
+    if not RESEND_API_KEY:
+        print("RESEND_API_KEY not set, skipping email")
         return
     try:
-        msg = MIMEText(f"Nouvelle tâche HumanValidator\n\nID: {job_id}\nPrompt: {prompt}\nPrix: {price} USDC\nMédia: {media_url}\n\nValide ici : https://forkshadow.github.io/human-validator/")
-        msg["Subject"] = f"Nouvelle validation - {price} USDC"
-        msg["From"] = SMTP_USER
-        msg["To"] = NOTIFY_EMAIL
-
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(msg)
-        print(f"Email sent for {job_id}")
+        response = requests.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {RESEND_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "from": "HumanValidator <onboarding@resend.dev>",
+                "to": [NOTIFY_EMAIL],
+                "subject": f"Nouvelle validation - {price} USDC",
+                "text": f"Nouvelle tâche HumanValidator\n\nID: {job_id}\nPrompt: {prompt}\nPrix: {price} USDC\nMédia: {media_url}\n\nValide ici : https://forkshadow.github.io/human-validator/"
+            }
+        )
+        if response.status_code == 200:
+            print(f"Email sent for {job_id}")
+        else:
+            print(f"Resend error: {response.status_code} - {response.text}")
     except Exception as e:
         print(f"Email error: {e}")
 
