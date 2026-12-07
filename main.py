@@ -11,7 +11,7 @@ app = FastAPI(title="HumanValidator API")
 jobs = {}
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
-NOTIFY_EMAIL = "cr.prod59@gmail.com"
+NOTIFY_EMAIL = "michel.dutilleux@gmail.com"  # Temporary: Resend test mode only allows this address
 
 class ValidateRequest(BaseModel):
     media_url: str
