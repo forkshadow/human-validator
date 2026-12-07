@@ -21,6 +21,8 @@ jobs = {}
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 NOTIFY_EMAIL = "michel.dutilleux@gmail.com"
+PAYMENT_ADDRESS = "0xc11c2582a0E466e196f670a33eA796335B4D8Da8"
+PAYMENT_CHAIN = "base"
 
 class ValidateRequest(BaseModel):
     media_url: str
@@ -58,7 +60,13 @@ def send_notification(job_id: str, prompt: str, price: float, media_url: str):
 
 @app.get("/")
 def root():
-    return {"status": "HumanValidator API", "jobs": len(jobs), "version": "resend"}
+    return {
+        "status": "HumanValidator API",
+        "jobs": len(jobs),
+        "payment_address": PAYMENT_ADDRESS,
+        "payment_chain": PAYMENT_CHAIN,
+        "currency": "USDC"
+    }
 
 @app.post("/v1/validate")
 def create_job(req: ValidateRequest):
@@ -72,10 +80,18 @@ def create_job(req: ValidateRequest):
         "price_usdc": req.price_usdc,
         "approved": None,
         "comment": None,
-        "created_at": datetime.utcnow().isoformat()
+        "created_at": datetime.utcnow().isoformat(),
+        "payment_address": PAYMENT_ADDRESS,
+        "payment_chain": PAYMENT_CHAIN
     }
     send_notification(job_id, req.prompt, req.price_usdc, req.media_url)
-    return {"job_id": job_id, "status": "queued"}
+    return {
+        "job_id": job_id,
+        "status": "queued",
+        "payment_address": PAYMENT_ADDRESS,
+        "payment_chain": PAYMENT_CHAIN,
+        "amount_usdc": req.price_usdc
+    }
 
 @app.get("/v1/jobs/{job_id}")
 def get_job(job_id: str):
