@@ -25,6 +25,7 @@ def send_notification(job_id: str, prompt: str, price: float, media_url: str):
         print("RESEND_API_KEY not set, skipping email")
         return
     try:
+        print(f"Sending email via Resend for {job_id}")
         response = requests.post(
             "https://api.resend.com/emails",
             headers={
@@ -36,7 +37,8 @@ def send_notification(job_id: str, prompt: str, price: float, media_url: str):
                 "to": [NOTIFY_EMAIL],
                 "subject": f"Nouvelle validation - {price} USDC",
                 "text": f"Nouvelle tâche HumanValidator\n\nID: {job_id}\nPrompt: {prompt}\nPrix: {price} USDC\nMédia: {media_url}\n\nValide ici : https://forkshadow.github.io/human-validator/"
-            }
+            },
+            timeout=10
         )
         if response.status_code == 200:
             print(f"Email sent for {job_id}")
@@ -47,7 +49,7 @@ def send_notification(job_id: str, prompt: str, price: float, media_url: str):
 
 @app.get("/")
 def root():
-    return {"status": "HumanValidator API", "jobs": len(jobs)}
+    return {"status": "HumanValidator API", "jobs": len(jobs), "version": "resend"}
 
 @app.post("/v1/validate")
 def create_job(req: ValidateRequest):
