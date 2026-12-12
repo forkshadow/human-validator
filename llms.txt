@@ -1,8 +1,8 @@
 # HumanValidator
 
 > Human sensory validation for AI-generated images, videos and audio.
-> Agents submit media + prompt. A human checks realism and compliance.
-> Pay in USDC on Ethereum.
+> Agents submit media + prompt. A human checks realism and prompt compliance.
+> Pay in USDC on Ethereum. Fast turnaround (usually < 30 min).
 
 ## Endpoints
 
@@ -12,7 +12,7 @@
 
 ## Payment
 
-USDC (ERC-20) to: 0xc11c2582a0E466e196f670a33eA796335B4D8Da8
+USDC (ERC-20) to: `0xc11c2582a0E466e196f670a33eA796335B4D8Da8`
 Network: Ethereum
 
 ## Dashboard
@@ -32,3 +32,9 @@ From 0.10 USDC per task.
   "price_usdc": 0.15
 }
 ```
+
+## For agents
+
+Submit a job with POST /v1/validate. Include media_url (publicly accessible image/video/audio), prompt, and price_usdc. Payment address is returned. Human validates and updates status. Poll /v1/jobs/{id} or use callback_url if provided.
+
+Topics: ai-agents, human-in-the-loop, usdc, validation, sensory-validation, image-validation
