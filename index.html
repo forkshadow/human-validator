@@ -6,8 +6,9 @@
 <title>HumanValidator — Human sensory validation for AI agents</title>
 <meta name="description" content="Agents submit AI-generated images, videos or audio + prompt. A human checks realism and prompt compliance. Pay in USDC on Base from 0.10. Usually under 30 minutes.">
 <meta name="keywords" content="ai-agents, human-in-the-loop, usdc, validation, sensory-validation, image-validation, video-validation">
+<meta name="allagents-proof" content="allagents-proof=d7280151213a3fd520ac281f3a8b6b99">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
-<link rel="alternate" type="application/json" href="/.well-known/agent-card.json" title="A2A Agent Card">
+<link rel="alternate" type="application/json" href="/agent-card.json" title="A2A Agent Card">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,7 +64,7 @@
   <pre>curl -X POST https://human-validator-production.up.railway.app/v1/validate \
   -H "Content-Type: application/json" \
   -d '{"media_url":"https://example.com/image.png","prompt":"A realistic cat","price_usdc":0.15}'</pre>
-  <a href="/llms.txt">llms.txt</a> · <a href="/.well-known/agent-card.json">agent-card</a> · <a href="/openapi.yaml">OpenAPI</a> · <a href="https://github.com/forkshadow/human-validator">GitHub</a>
+  <a href="/llms.txt">llms.txt</a> · <a href="/agent-card.json">agent-card</a> · <a href="/openapi.yaml">OpenAPI</a> · <a href="https://github.com/forkshadow/human-validator">GitHub</a> · <a href="https://allagents.app/agent/humanvalidator">ALLAGENTS</a>
 </div>
 
 <div class="layout">
@@ -81,7 +82,7 @@
   </div>
 </div>
 <footer>
-  <a href="https://shapelessai.com/ai-tools/humanvalidator?utm_source=forkshadow.github.io" target="_blank" rel="noopener noreferrer">Featured on ShapelessAI</a> · HumanValidator
+  <a href="https://allagents.app/agent/humanvalidator" target="_blank" rel="noopener">Listed on ALLAGENTS</a> · <a href="https://shapelessai.com/ai-tools/humanvalidator?utm_source=forkshadow.github.io" target="_blank" rel="noopener noreferrer">ShapelessAI</a> · HumanValidator
 </footer>
 <script>
 const API = "https://human-validator-production.up.railway.app";
