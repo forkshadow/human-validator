@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Agent discovery files
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /agent-card.json
+Allow: /.well-known/agent-card.json
+Allow: /openapi.yaml
+Allow: /AGENTS.md
+
+Sitemap: https://forkshadow.github.io/human-validator/
