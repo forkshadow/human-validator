@@ -1,9 +1,29 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HumanValidator</title>
+<title>HumanValidator — Human sensory validation for AI agents</title>
+<meta name="description" content="Agents submit AI-generated images, videos or audio + prompt. A human checks realism and prompt compliance. Pay in USDC on Base from 0.10. Usually under 30 minutes.">
+<meta name="keywords" content="ai-agents, human-in-the-loop, usdc, validation, sensory-validation, image-validation, video-validation">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="/.well-known/agent-card.json" title="A2A Agent Card">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "HumanValidator",
+  "description": "Human sensory validation for AI-generated images, videos and audio. Agents submit media + prompt; a human checks realism and prompt compliance. Pay in USDC.",
+  "applicationCategory": "DeveloperApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0.10",
+    "priceCurrency": "USD"
+  },
+  "url": "https://forkshadow.github.io/human-validator/",
+  "codeRepository": "https://github.com/forkshadow/human-validator"
+}
+</script>
 <style>
   :root { --bg:#0f1117; --card:#1a1d27; --ok:#22c55e; --no:#ef4444; --text:#e5e7eb; --muted:#9ca3af; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -26,29 +46,42 @@
   .stats{margin-top:16px;font-size:0.85rem;color:var(--muted)}
   .empty{text-align:center;padding:60px 20px;color:var(--muted)}
   footer{margin-top:30px;text-align:center;font-size:0.8rem;color:var(--muted)}
+  .agent-box{background:#111827;border:1px solid #374151;border-radius:12px;padding:16px;margin:20px 0;font-size:0.9rem}
+  .agent-box pre{background:#000;padding:10px;border-radius:8px;overflow-x:auto;font-size:0.8rem}
+  .agent-box a{color:#60a5fa}
 </style>
 </head>
 <body>
 <header>
   <h1>HumanValidator</h1>
-  <div class="balance">Solde : <span id="balance">0.00</span> USDC</div>
+  <div class="balance">Balance : <span id="balance">0.00</span> USDC</div>
 </header>
+
+<div class="agent-box">
+  <strong>For AI Agents</strong><br>
+  Submit media + prompt for human realism & compliance check. Pay in USDC on Base. Usually < 30 min.
+  <pre>curl -X POST https://human-validator-production.up.railway.app/v1/validate \
+  -H "Content-Type: application/json" \
+  -d '{"media_url":"https://example.com/image.png","prompt":"A realistic cat","price_usdc":0.15}'</pre>
+  <a href="/llms.txt">llms.txt</a> · <a href="/.well-known/agent-card.json">agent-card</a> · <a href="/openapi.yaml">OpenAPI</a> · <a href="https://github.com/forkshadow/human-validator">GitHub</a>
+</div>
+
 <div class="layout">
-  <div class="media-view" id="mediaView"><div class="empty">Chargement...</div></div>
+  <div class="media-view" id="mediaView"><div class="empty">Loading...</div></div>
   <div class="controls">
     <h2>Validation</h2>
-    <div id="taskInfo" class="meta">En attente…</div>
-    <textarea id="comment" placeholder="Commentaire optionnel"></textarea>
+    <div id="taskInfo" class="meta">Waiting…</div>
+    <textarea id="comment" placeholder="Optional comment"></textarea>
     <div class="btns">
-      <button class="approve" onclick="decide(true)">Valider</button>
-      <button class="reject" onclick="decide(false)">Rejeter</button>
+      <button class="approve" onclick="decide(true)">Approve</button>
+      <button class="reject" onclick="decide(false)">Reject</button>
     </div>
-    <button class="skip" onclick="next()">Passer</button>
-    <div class="stats" id="stats">Validées : 0 | Rejetées : 0</div>
+    <button class="skip" onclick="next()">Skip</button>
+    <div class="stats" id="stats">Approved : 0 | Rejected : 0</div>
   </div>
 </div>
 <footer>
-  <a href="https://shapelessai.com/ai-tools/humanvalidator?utm_source=forkshadow.github.io" target="_blank" rel="noopener noreferrer">HumanValidator - Featured on ShapelessAI</a>
+  <a href="https://shapelessai.com/ai-tools/humanvalidator?utm_source=forkshadow.github.io" target="_blank" rel="noopener noreferrer">Featured on ShapelessAI</a> · HumanValidator
 </footer>
 <script>
 const API = "https://human-validator-production.up.railway.app";
@@ -62,7 +95,7 @@ async function loadTasks() {
     current = 0;
     render();
   } catch (e) {
-    document.getElementById("mediaView").innerHTML = '<div class="empty">Erreur de chargement</div>';
+    document.getElementById("mediaView").innerHTML = '<div class="empty">Loading error</div>';
   }
 }
 
@@ -70,8 +103,8 @@ function render() {
   const view = document.getElementById("mediaView");
   const info = document.getElementById("taskInfo");
   if (tasks.length === 0 || current >= tasks.length) {
-    view.innerHTML = '<div class="empty">Aucune tâche en attente.</div>';
-    info.textContent = "File vide";
+    view.innerHTML = '<div class="empty">No pending tasks.</div>';
+    info.textContent = "Queue empty";
     return;
   }
   const t = tasks[current];
@@ -100,7 +133,7 @@ function next() {
 }
 
 function updateStats() {
-  document.getElementById("stats").textContent = `Validées : ${approved} | Rejetées : ${rejected}`;
+  document.getElementById("stats").textContent = `Approved : ${approved} | Rejected : ${rejected}`;
   document.getElementById("balance").textContent = balance.toFixed(2);
 }
 
