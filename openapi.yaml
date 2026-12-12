@@ -2,14 +2,24 @@ openapi: 3.0.3
 info:
   title: HumanValidator API
   version: 1.0.0
-  description: Human sensory validation for AI-generated media. Agents submit media, humans validate realism.
+  description: |
+    Human sensory validation for AI-generated images, videos and audio.
+    Agents submit media + prompt. A human checks realism and prompt compliance.
+    Pay in USDC on Ethereum. Fast turnaround usually under 30 minutes.
+    From 0.10 USDC.
+  contact:
+    name: HumanValidator
+    url: https://forkshadow.github.io/human-validator/
 servers:
   - url: https://human-validator-production.up.railway.app
+    description: Production
 paths:
   /v1/validate:
     post:
       summary: Submit a validation job
+      description: Submit an image, video or audio URL with the original prompt. Returns job_id and payment address.
       operationId: submitJob
+      tags: [Validation]
       requestBody:
         required: true
         content:
@@ -23,18 +33,23 @@ paths:
                 media_url:
                   type: string
                   format: uri
+                  description: Public URL of the image, video or audio to validate
                 media_type:
                   type: string
                   enum: [image, video, audio]
                   default: image
                 prompt:
                   type: string
+                  description: The prompt that was used to generate the media
                 price_usdc:
                   type: number
                   default: 0.15
+                  minimum: 0.10
+                  description: Price in USDC to pay for the validation
                 callback_url:
                   type: string
                   format: uri
+                  description: Optional webhook called when job is completed
       responses:
         '200':
           description: Job queued
@@ -47,19 +62,24 @@ paths:
                     type: string
                   status:
                     type: string
+                    example: queued
                   payment_address:
+                    type: string
+                  payment_chain:
                     type: string
                   amount_usdc:
                     type: number
   /v1/jobs:
     get:
-      summary: List jobs
+      summary: List all jobs
+      tags: [Jobs]
       responses:
         '200':
           description: List of jobs
   /v1/jobs/{id}:
     get:
       summary: Get job status
+      tags: [Jobs]
       parameters:
         - name: id
           in: path
@@ -69,3 +89,5 @@ paths:
       responses:
         '200':
           description: Job details
+        '404':
+          description: Job not found
