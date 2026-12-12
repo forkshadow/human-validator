@@ -1,8 +1,8 @@
 # HumanValidator
 
 > Human sensory validation for AI-generated images, videos and audio.
-> Agents submit media + prompt. A human checks realism and prompt compliance.
-> Pay in USDC on Ethereum. Fast turnaround (usually < 30 min).
+> Agents submit media + prompt. A real human checks realism and prompt compliance.
+> Pay in USDC on Base. Fast turnaround (usually < 30 min).
 
 ## Endpoints
 
@@ -13,7 +13,8 @@
 ## Payment
 
 USDC (ERC-20) to: `0xc11c2582a0E466e196f670a33eA796335B4D8Da8`
-Network: Ethereum
+Network: Base (chain ID 8453)
+Currency: USDC
 
 ## Dashboard
 
@@ -37,4 +38,16 @@ From 0.10 USDC per task.
 
 Submit a job with POST /v1/validate. Include media_url (publicly accessible image/video/audio), prompt, and price_usdc. Payment address is returned. Human validates and updates status. Poll /v1/jobs/{id} or use callback_url if provided.
 
-Topics: ai-agents, human-in-the-loop, usdc, validation, sensory-validation, image-validation
+### Multilingual summaries
+
+**FR:** Validation sensorielle humaine pour images/vidéos/audio générés par IA. Soumettez media + prompt, un humain vérifie réalisme et conformité. Paiement USDC sur Base à partir de 0.10. Délai < 30 min.
+
+**ES:** Validación sensorial humana para imágenes/vídeos/audio generados por IA. Envía media + prompt, un humano verifica realismo y cumplimiento. Pago en USDC en Base desde 0.10. Respuesta < 30 min.
+
+**DE:** Menschliche sensorische Validierung für KI-generierte Bilder/Videos/Audio. Senden Sie Media + Prompt, ein Mensch prüft Realismus und Prompt-Konformität. Zahlung in USDC auf Base ab 0.10. Antwortzeit < 30 Min.
+
+**ZH:** AI生成的图像/视频/音频的人工感官验证。提交媒体+prompt，真人检查真实性和符合度。Base上USDC付款，从0.10起。通常<30分钟。
+
+**JA:** AI生成画像/動画/音声の人間感覚検証。メディア+promptを提出、人間が現実性とプロンプト適合性をチェック。Base上のUSDC支払い（0.10から）。通常<30分。
+
+Topics: ai-agents, human-in-the-loop, usdc, base, validation, sensory-validation, image-validation, video-validation, audio-validation, x402
