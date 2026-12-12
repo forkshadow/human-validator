@@ -1,0 +1,28 @@
+{
+  "name": "HumanValidator",
+  "description": "Human sensory validation for AI-generated images, videos and audio. Agents submit media + prompt; a human checks realism and prompt compliance. Pay in USDC.",
+  "url": "https://forkshadow.github.io/human-validator/",
+  "provider": {
+    "organization": "forkshadow",
+    "url": "https://github.com/forkshadow/human-validator"
+  },
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": true
+  },
+  "skills": [
+    {
+      "id": "validate-media",
+      "name": "Validate AI-generated media",
+      "description": "Submit image, video or audio with prompt for human realism and compliance check",
+      "tags": ["validation", "human-in-the-loop", "image", "video", "audio", "usdc"],
+      "examples": ["Validate this generated image against the prompt"]
+    }
+  ],
+  "authentication": {
+    "schemes": ["none"]
+  },
+  "defaultInputModes": ["application/json"],
+  "defaultOutputModes": ["application/json"]
+}
