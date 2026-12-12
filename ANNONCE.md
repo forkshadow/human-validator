@@ -26,7 +26,7 @@ Content-Type: application/json
 
 **Paiement :**
 Envoyer les USDC à : `0xc11c2582a0E466e196f670a33eA796335B4D8Da8`  
-Réseau : Ethereum (ERC-20)
+Réseau : Base (chain ID 8453)
 
 **Dashboard :** https://forkshadow.github.io/human-validator/
 
