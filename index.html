@@ -25,6 +25,7 @@
   .skip{background:#374151;color:var(--text);width:100%;margin-top:8px}
   .stats{margin-top:16px;font-size:0.85rem;color:var(--muted)}
   .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+  footer{margin-top:30px;text-align:center;font-size:0.8rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -46,6 +47,9 @@
     <div class="stats" id="stats">Validées : 0 | Rejetées : 0</div>
   </div>
 </div>
+<footer>
+  <a href="https://shapelessai.com/ai-tools/humanvalidator?utm_source=forkshadow.github.io" target="_blank" rel="noopener noreferrer">HumanValidator - Featured on ShapelessAI</a>
+</footer>
 <script>
 const API = "https://human-validator-production.up.railway.app";
 let tasks = [], current = 0, approved = 0, rejected = 0, balance = 0;
