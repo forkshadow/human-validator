@@ -1,12 +1,12 @@
 {
   "name": "HumanValidator",
-  "description": "Human sensory validation for AI-generated images, videos and audio. Agents submit media + prompt; a human checks realism and prompt compliance. Pay in USDC.",
+  "description": "Human sensory validation for AI-generated images, videos and audio. Agents submit media + prompt; a real human checks realism and prompt compliance. Pay in USDC on Base from $0.10. Usually under 30 minutes. Multilingual support (EN/FR/ES/DE/ZH/JA).",
   "url": "https://forkshadow.github.io/human-validator/",
   "provider": {
     "organization": "forkshadow",
     "url": "https://github.com/forkshadow/human-validator"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "capabilities": {
     "streaming": false,
     "pushNotifications": true
@@ -15,14 +15,23 @@
     {
       "id": "validate-media",
       "name": "Validate AI-generated media",
-      "description": "Submit image, video or audio with prompt for human realism and compliance check",
-      "tags": ["validation", "human-in-the-loop", "image", "video", "audio", "usdc"],
-      "examples": ["Validate this generated image against the prompt"]
+      "description": "Submit image, video or audio with prompt for human realism and compliance check. Payment in USDC on Base.",
+      "tags": ["validation", "human-in-the-loop", "image", "video", "audio", "usdc", "base", "x402", "sensory"],
+      "examples": ["Validate this generated image against the prompt", "Check if this AI video looks realistic"]
     }
   ],
   "authentication": {
     "schemes": ["none"]
   },
   "defaultInputModes": ["application/json"],
-  "defaultOutputModes": ["application/json"]
+  "defaultOutputModes": ["application/json"],
+  "extensions": {
+    "payment": {
+      "currency": "USDC",
+      "network": "base",
+      "address": "0xc11c2582a0E466e196f670a33eA796335B4D8Da8",
+      "minPrice": 0.10
+    },
+    "languages": ["en", "fr", "es", "de", "zh", "ja"]
+  }
 }
