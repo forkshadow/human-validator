@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime
 import os
 import requests
+import json
 
 app = FastAPI(title="HumanValidator API")
 
@@ -17,7 +18,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-jobs = {}
+JOBS_FILE = "jobs.json"
+
+def load_jobs():
+    if os.path.exists(JOBS_FILE):
+        try:
+            with open(JOBS_FILE, "r") as f:
+                return json.load(f)
+        except:
+            return {}
+    return {}
+
+def save_jobs(jobs):
+    with open(JOBS_FILE, "w") as f:
+        json.dump(jobs, f, indent=2)
+
+jobs = load_jobs()
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 NOTIFY_EMAIL = "michel.dutilleux@gmail.com"
@@ -84,6 +100,7 @@ def create_job(req: ValidateRequest):
         "payment_address": PAYMENT_ADDRESS,
         "payment_chain": PAYMENT_CHAIN
     }
+    save_jobs(jobs)
     send_notification(job_id, req.prompt, req.price_usdc, req.media_url)
     return {
         "job_id": job_id,
@@ -111,4 +128,5 @@ def decide(job_id: str, approved: bool, comment: str = ""):
     jobs[job_id]["approved"] = approved
     jobs[job_id]["comment"] = comment
     jobs[job_id]["completed_at"] = datetime.utcnow().isoformat()
+    save_jobs(jobs)
     return {"ok": True, "job": jobs[job_id]}
