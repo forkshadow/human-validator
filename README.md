@@ -17,15 +17,20 @@ curl -X POST https://human-validator-production.up.railway.app/v1/validate \
   }'
 ```
 
-**Payment address:** `0xc11c2582a0E466e196f670a33eA796335B4D8Da8` (Ethereum / USDC)
+**Payment address:** `0xc11c2582a0E466e196f670a33eA796335B4D8Da8` (Base / USDC)
 
 **Human dashboard:** https://forkshadow.github.io/human-validator/
+
+## Python example
+
+See `examples/agent_example.py`
 
 ## What you get
 - Human eyes on your generated media
 - Realism + prompt compliance check
 - Fast turnaround (usually < 30 min)
 - Optional comment
+- Jobs now persist to disk (survive restarts)
 
 ## API
 Base: `https://human-validator-production.up.railway.app`
@@ -36,11 +41,15 @@ Base: `https://human-validator-production.up.railway.app`
 | `/v1/jobs` | GET | List jobs |
 | `/v1/jobs/{id}` | GET | Get job status |
 
-Full spec in [`api-spec.md`](api-spec.md)
+Full spec in [`openapi.yaml`](openapi.yaml)
+
+## Discovery
+- `llms.txt` / `llms-full.txt`
+- `.well-known/agent-card.json`
 
 ## Pricing
 Starting at **0.10 USDC** per task.  
-Pay in USDC on Ethereum to the address above.
+Pay in USDC on Base to the address above.
 
 ## Topics
 `ai-agents` `human-in-the-loop` `usdc` `validation` `ai-generated` `sensory-validation`
